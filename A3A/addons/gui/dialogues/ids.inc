@@ -687,3 +687,27 @@ Maintainer: DoomMetal
 #define A3A_IDC_VEHSERVICE_DYNAMICTABLEBACKGROUND 11011
 #define A3A_IDC_VEHSERVICE_PYLONPICTUREGROUP 11012
 #define A3A_IDC_VEHSERVICE_CONTROLGROUP 11013
+
+
+// Conversation dialog (branching NPC dialogue)
+#define A3A_IDD_CONVERSATION 12000
+#define A3A_IDD_CONVERSATION_DEMO2 12001
+// NPC-speaking phase
+#define A3A_IDC_CONV_NPCGROUP 12010
+#define A3A_IDC_CONV_NPCNAME 12011
+#define A3A_IDC_CONV_NPCFACTION 12012
+#define A3A_IDC_CONV_NPCLINE 12013
+#define A3A_IDC_CONV_ADVANCEHINT 12014
+#define A3A_IDC_CONV_ADVANCEBUTTON 12015
+// player-choosing phase
+#define A3A_IDC_CONV_CHOICEGROUP 12020
+#define A3A_IDC_CONV_OPTIONLIST 12021
+#define A3A_IDC_CONV_FOOTER 12022
+// 12100+ reserved for dynamically created option rows
+
+// Non-blocking subtitle overlay (RscTitles) — nearby transcript + ambient playback
+#define A3A_IDC_CONV_SUBTITLE_TEXT 12050
+
+// ActiveText click-behaviour diagnostic (throwaway — delete with activeTextTest.hpp / fn_activeTextTest.sqf)
+#define A3A_IDD_ACTIVETEXTTEST 12900
+#define A3A_IDC_ATT_STATUS 12901

@@ -26,6 +26,9 @@ if (!A3A_petrosMoving) then {
 // Install both moving and static actions
 [petros,"petros"] remoteExec ["A3A_fnc_flagaction", 0, petros];
 
+// Branching conversation (conversations addon)
+[petros, "Petros"] remoteExec ["A3A_conversations_fnc_addTalkAction", 0, "A3A_conv_" + netId petros];
+
 [petros,true] call A3A_fnc_punishment_FF_addEH;
 
 // Install the handleDamage EH on server & commander machines

@@ -173,6 +173,7 @@ if (_garrisonType == "camp") then {
     if (_side == teamPlayer) then { _x allowFleeing 0 };
     _x deleteGroupWhenEmpty true;
     _x addEventHandler ["CombatModeChanged", A3A_fnc_combatModeChangedEH];
+    if (_garrisonType == "rebpost") then { _x setVariable ["A3A_conv_ambientContext", "watchpost", true] };
 } forEach (_garrison get "groups");
 
 

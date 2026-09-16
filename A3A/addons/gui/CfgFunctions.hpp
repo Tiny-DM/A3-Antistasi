@@ -3,6 +3,7 @@ class CfgFunctions {
     class ADDON {
         class GUI {
             file = QPATHTOFOLDER(functions\GUI);
+            class activeTextTest {};
             class adminCopyUIDDialog {};
             class adminTab {};
             class aiManagementTab {};
@@ -14,6 +15,8 @@ class CfgFunctions {
             class commanderTab {};
             class configColorToArray {};
             class constructTab {};
+            class conversationDialogDemo {};
+            class conversationDialogDemo2 {};
             class customLoadoutsDialog {};
             class donateTab {};
             class fastTravelTab {};
