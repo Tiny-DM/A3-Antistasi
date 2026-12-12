@@ -45,6 +45,11 @@ if !([_npc, _player, _state] call (_tree get "condition")) exitWith {
     call _fnc_bail
 };
 
+// seed the greeting's line queue up front, so a multi-line root response works the same as one
+// reached through fn_selectOption
+private _rootNode = (_tree get "nodes") getOrDefault [_tree get "root", createHashMap];
+private _greetingLines = [_rootNode, _npc, _player, _state] call A3A_conversations_fnc_resolveLines;
+
 private _session = createHashMapFromArray [
     ["npc", _npc],
     ["player", _player],
@@ -54,7 +59,8 @@ private _session = createHashMapFromArray [
     ["stack", []],
     ["visited", +_visited],
     ["state", _state],
-    ["pendingResponse", ""],
+    ["pendingLines", _greetingLines],
+    ["pendingEcho", +_greetingLines],
     ["pendingSpeaker", _npc],
     ["renderedLine", ""],
     ["lastOutcome", ""],

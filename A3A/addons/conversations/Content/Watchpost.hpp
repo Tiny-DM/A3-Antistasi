@@ -4,32 +4,38 @@
     starts one of these when a player lingers nearby. Two variants so the pick has a choice.
 */
 
-class WatchpostBanter {
-    ambient = 1;
+class WatchpostBanter : ConvAmbBase {
     ambientContext = "watchpost";
-    cooldown = 300;
-    root = "root";
 
     class Nodes {
-        class root : ConvNodeBase {
-            response = $STR_A3A_conv_wp1_1;
+        class n1 : ConvAmbBase {
+            class Responses {
+                response[] = {"Message 1"};
+            };
             speaker = 0;
             options[] = {"n2"};
         };
-        class n2 : ConvNodeBase {
-            response = $STR_A3A_conv_wp1_2;
-            responseAlt[] = {"A goat. Two goats. Put it in the report."};
+
+        class n2 : ConvAmbBase {
+            class Responses {
+                response[] = {"Message 2"};
+            };
             speaker = 1;
             options[] = {"n3"};
         };
-        class n3 : ConvNodeBase {
-            response = $STR_A3A_conv_wp1_3;
+
+        class n3 : ConvAmbBase {
+            class Responses {
+                sequence = 1;
+                class l1 : ConvNodeBase {
+                    response[] = {"Message 3"};
+                };
+                class l2 : ConvNodeBase {
+                    response[] = {"Message 4"};
+                };
+            };
             speaker = 0;
-            options[] = {"n4"};
-        };
-        class n4 : ConvNodeBase {
-            response = $STR_A3A_conv_wp1_4;
-            speaker = 1;
         };
     };
+
 };

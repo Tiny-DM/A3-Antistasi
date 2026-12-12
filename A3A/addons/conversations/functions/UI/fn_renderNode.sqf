@@ -4,8 +4,8 @@
 FIX_LINE_NUMBERS()
 /*
     Repaints A3A_ConversationDialog from the active session: name plate, the current NPC line
-    (pendingResponse, or the current node's response at open), and the option rows for the
-    current node. Which phase group is visible is the controller's job, not this function's.
+    (the head of pendingLines, or the current node's response at open), and the option rows for
+    the current node. Which phase group is visible is the controller's job, not this function's.
 
     Option rows are built with ctrlCreate and positioned explicitly (measured with
     ctrlTextHeight), the same shape as A3A_GUI_fnc_createGunShopTab. Each row's index into the
@@ -13,6 +13,9 @@ FIX_LINE_NUMBERS()
 
     Arguments:
     <DISPLAY> The conversation dialog
+    <BOOL>    Lines-only (default false): repaint just the NPC line, mid-reply - skips the option
+              rows entirely, so a multi-line response doesn't re-run every option's condition and
+              the node's generator between lines
 
     Return Value: nil
 
@@ -25,7 +28,7 @@ FIX_LINE_NUMBERS()
 #define ROW_RIGHT_PAD 4
 #define ROW_GAP 1
 
-params ["_display"];
+params ["_display", ["_linesOnly", false]];
 
 private _session = missionNamespace getVariable "A3A_conv_activeSession";
 if (isNil "_session") exitWith {};
@@ -53,16 +56,21 @@ private _plate = switch (true) do {
 };
 _titleCtrl ctrlSetText _plate;
 
-// --- NPC line ---
-private _line = _session get "pendingResponse";
-if (_line isEqualTo "") then {
+// --- NPC line: head of the pending queue, or (queue empty, e.g. a revisit) the current node's
+// own response - resolved fresh as a display fallback only, never stored back into the session ---
+private _pendingLines = _session get "pendingLines";
+private _line = if (_pendingLines isNotEqualTo []) then {
+    (_pendingLines select 0) select 0
+} else {
     private _cur = _nodes get (_session get "current");
-    if (!isNil "_cur") then {
-        _line = [_cur, "response", _npc, _player, _state] call A3A_conversations_fnc_resolveText;
-    };
+    if (isNil "_cur") then { "" } else {
+        (([_cur, _npc, _player, _state] call A3A_conversations_fnc_resolveLines) param [0, ["", 0]]) select 0
+    }
 };
 _lineCtrl ctrlSetStructuredText parseText (format ["<t align='center' size='1'>%1</t>", _line]);
 _session set ["renderedLine", _line];   // fn_conversationDialog echoes this to the nearby transcript
+
+if (_linesOnly) exitWith {};
 
 // --- option rows ---
 private _entries = [_session] call A3A_conversations_fnc_buildOptions;

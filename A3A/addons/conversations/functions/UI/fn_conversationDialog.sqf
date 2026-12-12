@@ -9,7 +9,9 @@ FIX_LINE_NUMBERS()
     Modes:
         "onLoad"   - spawned by the dialog; first paint, installs the watchdog and keys
         "onUnload" - called by the dialog; removes the watchdog, ends the session
-        "advance"  - NPC-speaking phase -> player-choosing phase (or close, after an exit line)
+        "advance"  - shows the next queued NPC line if one remains; only once the reply's last
+                     line has been shown does it flip NPC-speaking phase -> player-choosing phase
+                     (or close, after an exit line's last line)
         "select" [_rowIndex] - apply the chosen option (handles the synthetic "__back")
         "refresh"  - repaint the option rows (re-evaluate requirements)
         "close"    - shut the dialog
@@ -50,6 +52,10 @@ switch (_mode) do {
         private _s0 = missionNamespace getVariable "A3A_conv_activeSession";
         if (!isNil "_s0") then {
             [_s0 get "npc", _s0 get "renderedLine", CONV_TRANSCRIPT_RADIUS] remoteExec ["A3A_conversations_fnc_say", 2];
+            // the greeting's first line is echoed above, from renderedLine - drop its matching
+            // entry from pendingEcho so "advance" doesn't echo it a second time
+            private _echo0 = _s0 get "pendingEcho";
+            if (_echo0 isNotEqualTo []) then { _echo0 deleteAt 0 };
         };
 
         missionNamespace setVariable ["A3A_conv_watchdogEH", addMissionEventHandler ["EachFrame", {
@@ -95,12 +101,20 @@ switch (_mode) do {
         if (isNull _display) exitWith {};
         private _session = missionNamespace getVariable "A3A_conv_activeSession";
         if (isNil "_session") exitWith {};
-        // echo the NPC's reply to the nearby transcript now - one beat after the player's line,
-        // never back-to-back with it (the increment-5 overlay shows newest-only)
-        private _reply = _session get "pendingResponse";
-        if (_reply isNotEqualTo "") then {
-            [_session get "npc", _reply, CONV_TRANSCRIPT_RADIUS] remoteExec ["A3A_conversations_fnc_say", 2];
-            _session set ["pendingResponse", ""];
+
+        // echo the line just read to the nearby transcript now - one beat behind the dialog box,
+        // never back-to-back with the player's own line (the increment-5 overlay shows newest-only)
+        private _echo = _session get "pendingEcho";
+        if (_echo isNotEqualTo []) then {
+            (_echo deleteAt 0) params ["_eText", "_eDur"];
+            [_session get "npc", _eText, CONV_TRANSCRIPT_RADIUS, _eDur] remoteExec ["A3A_conversations_fnc_say", 2];
+        };
+
+        // more of this reply queued: repaint the next line only, stay in the NPC phase
+        private _lines = _session get "pendingLines";
+        if (_lines isNotEqualTo []) then { _lines deleteAt 0 };
+        if (_lines isNotEqualTo []) exitWith {
+            [_display, true] call A3A_conversations_fnc_renderNode;
         };
 
         if (_session get "closeAfterAdvance") exitWith {
@@ -123,7 +137,8 @@ switch (_mode) do {
         if ((_entry get "name") isEqualTo "__back") exitWith {
             private _stack = _session get "stack";
             if (count _stack > 0) then { _session set ["current", _stack deleteAt (count _stack - 1)] };
-            _session set ["pendingResponse", ""];
+            _session set ["pendingLines", []];
+            _session set ["pendingEcho", []];
             [_display] call A3A_conversations_fnc_renderNode;
         };
 

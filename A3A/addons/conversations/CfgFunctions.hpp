@@ -5,9 +5,9 @@ class CfgFunctions {
             class ambientCatalog {};
             class buildOptions {};
             class closeConversation {};
-            class dumpTree {};
             class getTree {};
             class openConversation {};
+            class resolveLines {};
             class resolveText {};
             class selectOption {};
         };
@@ -31,8 +31,6 @@ class CfgFunctions {
         class Public {
             file = QPATHTOFOLDER(functions\Public);
             class addTalkAction {};
-            class debugAmbient {};
-            class debugStart {};
             class removeTalkAction {};
             class say {};
         };

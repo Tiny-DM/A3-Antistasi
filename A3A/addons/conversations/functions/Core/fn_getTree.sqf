@@ -6,8 +6,9 @@ FIX_LINE_NUMBERS()
     responseArgs, onOpen, onClose) are compiled once, here, with
     "params ['_npc','_player','_state'];" prepended, so callers can always just `call` them.
 
-    text / response are normalised to an array pool here (a bare key becomes a one-element
-    pool); fn_resolveText picks one entry and localises it at render time.
+    text is normalised to an array pool here (a bare key becomes a one-element pool); response is
+    always authored as response[], so no normalisation is needed. fn_resolveText picks one entry
+    from either pool and localises it at render time.
 
     Referential problems (missing root, options[]/goto pointing at nothing) are logged, not
     thrown - a broken node should not take the whole tree down.
@@ -48,7 +49,7 @@ private _fnc_code = {
     compile ("params ['_npc', '_player', '_state']; " + _src)
 };
 
-// text / response accept a bare stringtable key, a flat list of keys, or a two-deep list
+// text accepts a bare stringtable key, a flat list of keys, or a two-deep list
 // {{key, voPath, ...}, ...} for later voiceover. Normalise to a list; fn_resolveText picks
 // one and, for a nested entry, takes element 0.
 private _fnc_textPool = {
@@ -56,6 +57,36 @@ private _fnc_textPool = {
     if (isArray _entry) exitWith { getArray _entry };
     private _s = getText _entry;
     if (_s isEqualTo "") then { [] } else { [_s] }
+};
+
+// A node's reply tree: every class in it - the root class Responses, and every class nested
+// inside it - is parsed the same way, recursively. A class with no sub-classes is a LEAF: its own
+// response/responseAlt/responseArgs/duration are the output. A class WITH sub-classes is a
+// BRANCH: its own response fields are ignored (children win) and its sub-classes are walked
+// instead, in declaration order, skipping any whose condition is false - by default only the
+// first passing child is used (select), or with sequence = 1 every passing child is used (in
+// order). See fn_resolveLines for how this is walked at render time.
+//
+// configClasses doesn't account for inherited entries, so a class inheriting children from
+// elsewhere parses as having none; and getText/getArray/getNumber on a config entry that doesn't
+// exist (e.g. a node with no class Responses at all) safely return "" / [] / 0, so an absent
+// reply tree parses as a childless leaf with no response - resolves to no lines, not an error.
+private _fnc_parseEntry = {
+    params ["_cfg"];
+    private _children = [];
+    if (isClass _cfg) then {
+        _children = ("true" configClasses _cfg) apply { [_x] call _fnc_parseEntry };
+    };
+    createHashMapFromArray [
+        ["name", if (isClass _cfg) then { configName _cfg } else { "" }],
+        ["condition", [getText (_cfg >> "condition"), {true}] call _fnc_code],
+        ["sequence", getNumber (_cfg >> "sequence") > 0],
+        ["response", getArray (_cfg >> "response")],
+        ["responseAlt", getArray (_cfg >> "responseAlt")],
+        ["responseArgs", [getText (_cfg >> "responseArgs")] call _fnc_code],
+        ["duration", getNumber (_cfg >> "duration")],
+        ["children", _children]
+    ]
 };
 
 private _rootName = getText (_cfg >> "root");
@@ -92,9 +123,7 @@ if (_nodeConfigs isEqualTo []) then {
         ["name", _nodeName],
         ["text", [_nodeCfg >> "text"] call _fnc_textPool],
         ["textAlt", getArray (_nodeCfg >> "textAlt")],
-        ["response", [_nodeCfg >> "response"] call _fnc_textPool],
-        ["responseAlt", getArray (_nodeCfg >> "responseAlt")],
-        ["responseArgs", [getText (_nodeCfg >> "responseArgs")] call _fnc_code],
+        ["responses", [_nodeCfg >> "Responses"] call _fnc_parseEntry],
         ["options", getArray (_nodeCfg >> "options")],
         ["goto", getText (_nodeCfg >> "goto")],
         ["condition", [getText (_nodeCfg >> "condition"), {true}] call _fnc_code],
@@ -105,7 +134,6 @@ if (_nodeConfigs isEqualTo []) then {
         ["repeatable", getNumber (_nodeCfg >> "repeatable") > 0],
         ["priority", getNumber (_nodeCfg >> "priority")],
         ["speaker", getNumber (_nodeCfg >> "speaker")],
-        ["duration", getNumber (_nodeCfg >> "duration")],
         ["onSelect", [getText (_nodeCfg >> "onSelect")] call _fnc_code],
         ["generator", [getText (_nodeCfg >> "generator")] call _fnc_code]
     ]];

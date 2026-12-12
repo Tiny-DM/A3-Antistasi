@@ -4,7 +4,7 @@ FIX_LINE_NUMBERS()
     Applies a chosen option to the session:
       - runs onSelect (first visit only, unless the node is repeatable)
       - records the visit
-      - resolves the response into session "pendingResponse" / "pendingSpeaker"
+      - resolves the response into session "pendingLines" / "pendingEcho" / "pendingSpeaker"
       - sets "lastOutcome": "exit" | "goto" | "descend" | "return", and moves "current" /
         "stack" accordingly
 
@@ -40,7 +40,9 @@ if (_firstVisit || {_node getOrDefault ["repeatable", false]}) then {
 };
 if (_firstVisit) then { _visited pushBackUnique _name };
 
-_session set ["pendingResponse", [_node, "response", _npc, _player, _state] call A3A_conversations_fnc_resolveText];
+private _lines = [_node, _npc, _player, _state] call A3A_conversations_fnc_resolveLines;
+_session set ["pendingLines", _lines];
+_session set ["pendingEcho", +_lines];   // separate copy - the two queues drain independently
 _session set ["pendingSpeaker", _npc];
 
 private _outcome = "return";

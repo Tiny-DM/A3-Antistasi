@@ -22,4 +22,3 @@ Maintainer: DoomMetal
 #include "bugReportDialog.hpp"
 #include "vehServiceDialog.hpp"
 #include "conversationDialog.hpp"
-#include "activeTextTest.hpp"

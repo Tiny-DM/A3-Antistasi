@@ -707,7 +707,3 @@ Maintainer: DoomMetal
 
 // Non-blocking subtitle overlay (RscTitles) — nearby transcript + ambient playback
 #define A3A_IDC_CONV_SUBTITLE_TEXT 12050
-
-// ActiveText click-behaviour diagnostic (throwaway — delete with activeTextTest.hpp / fn_activeTextTest.sqf)
-#define A3A_IDD_ACTIVETEXTTEST 12900
-#define A3A_IDC_ATT_STATUS 12901

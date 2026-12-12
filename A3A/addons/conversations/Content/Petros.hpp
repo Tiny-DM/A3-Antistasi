@@ -1,79 +1,63 @@
-/*
-    Petros - the rebel quartermaster, the one always-present named NPC. Interactive; the talk
-    action is attached in fn_initPetros via fn_addTalkAction. Deliberately spread across
-    framework features: a greeting variant pool, repeatable info nodes whose responseArgs pull
-    live economy figures, and options that only exist in certain game states (condition).
-*/
-
-class Petros {
-    displayName = $STR_A3A_conv_petros_action;
-    npcTitle = $STR_A3A_conv_petros_title;
-    root = "root";
-    maxDistance = 5;
+class Petros : ConvIntBase {
+    displayName = "Talk";
+    npcTitle = "Petros";
+    root = "n1";
 
     class Nodes {
-        class root : ConvNodeBase {
-            response = $STR_A3A_conv_petros_greet;
-            responseAlt[] = {
-                "Back already? What do you need?",
-                "Make it quick, I'm counting crates."
+        class n1 : ConvOptionBase {
+            class Responses {
+                response[] = {"NPC Request Response"};
             };
-            options[] = {"funds", "war", "outlookFlush", "outlookTight", "hqmove", "bye"};
+            options[] = {"n3", "n4", "n5"};
         };
 
-        class funds : ConvNodeBase {
-            text = $STR_A3A_conv_petros_funds;
-            response = $STR_A3A_conv_petros_funds_r;
-            responseArgs = "[floor (server getVariable ['resourcesFIA', 0]), floor (server getVariable ['hr', 0])]";
-            repeatable = 1;
-            goto = "root";
+        class n3 : ConvOptionBase {
+            text = "Player Question 1";
+            class Responses {
+                response[] = {"NPC Response 1"};
+            };
+            options[] = {"n13", "n14"};
         };
 
-        // branch: descends a level, children return to this list, framework adds "Back"
-        class war : ConvNodeBase {
-            text = $STR_A3A_conv_petros_war;
-            response = $STR_A3A_conv_petros_war_r;
-            responseArgs = "[round tierWar]";
-            options[] = {"warTowns", "warMood", "warNext"};
-        };
-        class warTowns : ConvNodeBase {
-            text = $STR_A3A_conv_petros_warTowns;
-            response = $STR_A3A_conv_petros_warTowns_r;
-        };
-        class warMood : ConvNodeBase {
-            text = $STR_A3A_conv_petros_warMood;
-            response = $STR_A3A_conv_petros_warMood_r;
-        };
-        class warNext : ConvNodeBase {
-            text = $STR_A3A_conv_petros_warNext;
-            response = $STR_A3A_conv_petros_warNext_r;
+        class n13 : ConvOptionBase {
+            text = "Player Question 1 1";
+            class Responses {
+                response[] = {"NPC Response 1 1"};
+            };
         };
 
-        // only one of these two is ever visible - condition gates on the treasury
-        class outlookFlush : ConvNodeBase {
-            text = $STR_A3A_conv_petros_outlookFlush;
-            response = $STR_A3A_conv_petros_outlookFlush_r;
-            condition = "(server getVariable ['resourcesFIA', 0]) > 15000";
-            goto = "root";
-        };
-        class outlookTight : ConvNodeBase {
-            text = $STR_A3A_conv_petros_outlookTight;
-            response = $STR_A3A_conv_petros_outlookTight_r;
-            condition = "(server getVariable ['resourcesFIA', 0]) <= 15000";
-            goto = "root";
+        class n14 : ConvOptionBase {
+            text = "Player Question 1 2";
+            class Responses {
+                response[] = {"NPC Response 1 2 (goto)"};
+            };
         };
 
-        // shown only while the HQ is relocating
-        class hqmove : ConvNodeBase {
-            text = $STR_A3A_conv_petros_hqmove;
-            response = $STR_A3A_conv_petros_hqmove_r;
-            condition = "missionNamespace getVariable ['A3A_petrosMoving', false]";
-            goto = "root";
+        class n4 : ConvOptionBase {
+            text = "Player Question 2";
+            class Responses {
+                sequence = 1;
+                class l1 : ConvNodeBase {
+                    response[] = {"NPC Response 2"};
+                };
+                class l2 : ConvNodeBase {
+                    class n11 : ConvNodeBase {
+                        condition = "server getVariable ['resourcesFIA', 0] > 5000";
+                        response[] = {"NPC Response 2 1 (High Money)"};
+                    };
+                    class n12 : ConvNodeBase {
+                        condition = "server getVariable ['resourcesFIA', 0] < 5000";
+                        response[] = {"NPC Response 2 2 (Low Money)"};
+                    };
+                };
+            };
         };
 
-        class bye : ConvNodeBase {
-            text = $STR_A3A_conv_petros_bye;
-            response = $STR_A3A_conv_petros_bye_r;
+        class n5 : ConvOptionBase {
+            text = "Player Exit";
+            class Responses {
+                response[] = {"NPC Exit Response"};
+            };
             exit = 1;
         };
     };

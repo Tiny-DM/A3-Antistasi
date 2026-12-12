@@ -29,7 +29,7 @@ private _holder = missionNamespace getVariable ["A3A_conv_busy", objNull];
 if (!isNull _holder && {_holder in allPlayers} && {alive _holder}) exitWith {
     Debug_2("requestLock: %1 refused, lock held by %2", _player, _holder);
     if (_holder isNotEqualTo _player) then {
-        [localize "STR_A3A_conv_busy_title", localize "STR_A3A_conv_busy"] remoteExec ["A3A_fnc_customHint", _player];
+        [localize "STR_A3A_conv_title", format [localize "STR_A3A_conv_busy", name _npc]] remoteExec ["A3A_fnc_customHint", _player];
     };
     false
 };

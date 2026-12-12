@@ -2,8 +2,9 @@
 FIX_LINE_NUMBERS()
 /*
     Self-playing conversation. Walks an ambient tree's node chain from its root, delivering
-    each node's response as a timed A3A_ConversationSubtitle line (through fn_say) to every
-    player near that line's speaker. No dialog, no input - nothing blocks the player.
+    each node's reply tree - one node may resolve to several lines, via a sequence entry - as
+    timed A3A_ConversationSubtitle lines (through fn_say) to every player near that line's
+    speaker. No dialog, no input - nothing blocks the player.
 
     _participants is the speaker roster: a node's "speaker" index selects an entry here. Each
     entry is a unit, or [unit, "name to show"] to override the spoken name.
@@ -88,20 +89,21 @@ missionNamespace setVariable ["A3A_conv_recentAmbient", _recentAmbient + [[_trig
             Debug_1("playAmbient: '%1' has no players in range, stopping", _convName);
         };
 
-        private _line = [_node, "response", _spk, objNull, _state] call A3A_conversations_fnc_resolveText;
-        if (_line isEqualTo "") then { _line = "..." };
+        private _lines = [_node, _spk, objNull, _state] call A3A_conversations_fnc_resolveLines;
+        if (_lines isEqualTo []) then { _lines = [["...", 0]] };
 
         private _onSelect = _node get "onSelect";
         if (_onSelect isNotEqualTo {}) then { [_spk, objNull, _state] call _onSelect };
 
-        private _duration = _node get "duration";
-        if (_duration <= 0) then { _duration = (2 + 0.055 * count _line) max 2.5 min 12 };
-
-        [_spk, _line, _radius, _duration, _nameOverride] remoteExec ["A3A_conversations_fnc_say", 2];
-        sleep _duration;
+        {
+            _x params ["_line", "_duration"];
+            if (_duration <= 0) then { _duration = (2 + 0.055 * count _line) max 2.5 min 12 };
+            [_spk, _line, _radius, _duration, _nameOverride] remoteExec ["A3A_conversations_fnc_say", 2];
+            sleep _duration;
+        } forEach _lines;
 
         private _next = _node get "options";
-        _cur = if (_next isEqualTo []) then { "" } else { _next select 0 };
+        _cur = if (_next isEqualTo []) then { "" } else { selectRandom _next };
     };
 
     _triggerGroup setVariable ["A3A_conv_ambientCD", time + (_tree get "cooldown")];
